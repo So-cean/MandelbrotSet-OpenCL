@@ -1,0 +1,10 @@
+{
+  "name": "mandelbrot-compute-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test docs/tests/*.test.js",
+    "serve": "python -m http.server 8080 --directory docs",
+    "chrome:gpu": "powershell -ExecutionPolicy Bypass -File tools/run-chrome-high-performance.ps1"
+  }
+}

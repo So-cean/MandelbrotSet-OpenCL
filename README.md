@@ -88,3 +88,27 @@ cd ..
 #### 渲染帧数:
 
 用户可以设定渲染的帧数以生成不同长度的GIF文件。
+# Browser demo
+
+Try the live WebGPU/CPU continuous renderer on GitHub Pages:
+
+**https://so-cean.github.io/MandelbrotSet-OpenCL/**
+
+Pushes to `main` automatically test and deploy the static `docs/` site through GitHub Actions.
+
+The demo runs on the visitor's device. GPU rendering uses WebGPU; CPU rendering uses a Web Worker. It is intentionally dependency-free so it can be deployed as a static site.
+
+For local testing:
+
+```powershell
+npm test
+npm run serve
+```
+
+After starting the server, launch a separate Chrome test profile with the high-performance GPU preference:
+
+```powershell
+npm run chrome:gpu
+```
+
+The browser demo now separates its direct FP32 and deep-perturbation paths and performs an offscreen CPU/GPU pixel comparison after configuration changes. CPU and GPU share a precomputed, linearly filtered 1024-sample palette LUT for smoother gradients and lower per-pixel overhead. See [`docs/README.md`](docs/README.md) for the precision model and module layout.

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandelbrot Compute Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">WebGPU continuous rendering demo</p>
+      <h1>Mandelbrot Compute Lab</h1>
+      <p class="intro">The same animated Mandelbrot workload rendered continuously by your CPU and GPU.</p>
+    </header>
+
+    <section class="toolbar">
+      <label>Resolution
+        <select id="resolution"><option value="640x480">640 × 480</option><option value="800x600" selected>800 × 600</option><option value="1024x768">1024 × 768</option><option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="3840x2160">3840 × 2160 · 4K</option></select>
+      </label>
+      <label>Zoom anchor
+        <select id="anchor">
+          <option value="misiurewiczI" selected>Exact Misiurewicz boundary · 0 + 1i · recommended</option>
+          <option value="misiurewiczNegI">Exact Misiurewicz boundary · 0 − 1i · mirrored</option>
+          <option value="endpoint">Exact left endpoint · −2 + 0i · precision test</option>
+        </select>
+      </label>
+      <label>Precision
+        <select id="precision">
+          <option value="auto" selected>Auto · FP32 then deep before coordinate collapse</option>
+          <option value="fp32">Validated FP32 · expose its precision limit</option>
+          <option value="deep">Validated deep perturbation · arbitrary-precision reference</option>
+        </select>
+      </label>
+      <label>Color palette
+        <select id="palette">
+          <option value="aurora" selected>Aurora · violet, cyan and gold</option>
+          <option value="ocean">Ocean night · deep blue and turquoise</option>
+          <option value="sunset">Sunset dream · purple, coral and amber</option>
+          <option value="ember">Ember gold · black, crimson and gold</option>
+          <option value="electric">Electric bloom · neon violet and cyan</option>
+          <option value="classic">Classic Mandelbrot · blue polynomial</option>
+        </select>
+      </label>
+      <label>CPU workers
+        <select id="cpuWorkers">
+          <option value="auto" selected>Auto · up to 8</option>
+          <option value="1">1 worker · baseline</option>
+          <option value="2">2 workers</option>
+          <option value="4">4 workers</option>
+          <option value="8">8 workers</option>
+        </select>
+      </label>
+      <label>Pan X · scaled coordinates
+        <input id="offsetX" type="number" value="0" step="0.125">
+      </label>
+      <label>Pan Y · scaled coordinates
+        <input id="offsetY" type="number" value="0" step="0.125">
+      </label>
+      <label>Iterations <output id="iterationsValue">256</output>
+        <input id="iterations" type="range" min="64" max="1024" step="64" value="256">
+      </label>
+      <label>Resource budget <output id="budgetValue">100%</output>
+        <input id="budget" type="range" min="10" max="100" step="5" value="100">
+      </label>
+      <label class="check"><span>Renderers</span>
+        <span><input id="cpuEnabled" type="checkbox" checked> CPU</span>
+        <span><input id="gpuEnabled" type="checkbox" checked> GPU</span>
+      </label>
+      <button id="pause" type="button">Pause</button>
+      <button id="reset" type="button" class="secondary">Reset view</button>
+    </section>
+
+    <section class="boards">
+      <article class="card">
+        <div class="card-head"><h2 id="cpuTitle">CPU · Web Workers</h2><strong id="cpuFps">— FPS</strong></div>
+        <canvas id="cpuCanvas" width="800" height="600"></canvas>
+        <p id="cpuMeta" class="meta">Starting CPU renderer…</p>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>GPU · WebGPU</h2><strong id="gpuFps">— FPS</strong></div>
+        <canvas id="gpuCanvas" width="800" height="600"></canvas>
+        <p id="gpuMeta" class="meta">Detecting WebGPU…</p>
+      </article>
+    </section>
+
+    <section class="status">
+      <span id="device">Device: detecting…</span>
+      <span id="webgpuStatus">WebGPU: detecting…</span>
+      <span>Animation: time-based, same viewport for both renderers</span>
+      <span id="precisionStatus">Precision: checking…</span>
+      <span id="anchorStatus">Anchor: checking…</span>
+      <span id="validationStatus">Correctness: waiting for GPU…</span>
+    </section>
+    <p class="note">Auto precision switches to perturbation before FP32 pixel coordinates collapse. All selectable anchors are exact preperiodic boundary points. Parabolic cusps are intentionally excluded because their escape time grows too quickly for a continuous fixed-budget renderer.</p>
+    <p class="note">The resource budget controls how often new frames are submitted. It is a workload budget, not a guaranteed operating-system GPU utilization percentage.</p>
+  </main>
+  <script type="module" src="app.js?v=palette-lut-1"></script>
+</body>
+</html>
