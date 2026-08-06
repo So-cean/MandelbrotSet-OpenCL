@@ -22,6 +22,22 @@ z_{n+1}=z_n^2+c,\qquad z_0=0
 
 项目最初比较 C++ 单线程、OpenMP 和 OpenCL，随后加入 CUDA 原生实现与 WebGPU 连续渲染。Web 版本让访问者无需安装程序，直接在自己的 CPU/GPU 上观察实时结果；原生 benchmark 则隔离浏览器刷新、颜色映射和显示开销，测量 accelerator kernel 本身。
 
+```mermaid
+flowchart LR
+    W["Shared Mandelbrot workload"] --> C["CPU execution"]
+    W --> G["GPU execution"]
+    C --> C1["C++ / OpenMP"]
+    C --> C2["Web Workers"]
+    G --> G1["CUDA"]
+    G --> G2["OpenCL"]
+    G --> G3["WebGPU / WGSL"]
+    C1 --> V["Correctness + benchmark"]
+    C2 --> V
+    G1 --> V
+    G2 --> V
+    G3 --> V
+```
+
 ## 并行计算实现
 
 ### CPU
@@ -101,6 +117,8 @@ Web 端使用 WebGPU + WGSL，在浏览器选择的真实 GPU 上持续渲染。
 
 ### 结果
 
+![RTX 4060 Ti native CUDA and OpenCL Mandelbrot benchmark](assets/native-gpu-benchmark.svg)
+
 | Backend | Resolution | Median kernel | P95 kernel | Kernel FPS | Giter/s |
 |---|---:|---:|---:|---:|---:|
 | CUDA | 1280×720 | 0.050 ms | 0.051 ms | 20,000 | 436.7 |
@@ -118,6 +136,18 @@ Web 端使用 WebGPU + WGSL，在浏览器选择的真实 GPU 上持续渲染。
 CUDA/OpenCL 的总 iteration checksum 差异低于 0.006%。两者都使用 FP32，但编译器可能采用不同的 FMA contraction 和浮点指令选择，因此边界附近少量像素的逃逸次数可能不同。程序会输出 checksum 和平均迭代数，便于回归检查。
 
 完整计时口径、环境安装和复现命令见 [`benchmarks/native/README.md`](benchmarks/native/README.md)，本次原始输出保存在 [`benchmarks/native/results/rtx4060ti-2026-08-06.md`](benchmarks/native/results/rtx4060ti-2026-08-06.md)。
+
+## 工程重点
+
+| 方向 | 项目中的实现 |
+|---|---|
+| Workload decomposition | 将二维像素域映射到 OpenMP iteration、Worker tile、OpenCL NDRange 和 CUDA grid/block |
+| Kernel design | 每像素独立递推、单次融合 dispatch、连续 row-major 输出，并分析边界区域的控制流发散 |
+| Performance measurement | 设备 event 计时、预热、median/P95、kernel/wall time 分离、Mpixel/s 与实际 Giter/s |
+| Correctness | 确定性 workload、checksum、CPU/GPU 离屏逐像素比较、直接算法与 deep perturbation 交叉验证 |
+| Numerical precision | FP32 精度极限检测、任意精度 reference orbit、尾数/指数分离和 GPU perturbation |
+| Reproducibility | 固定 CUDA/driver/workload 元数据、Conda 工具链、自动构建脚本、原始 benchmark 记录和测试 |
+| Deployment | 同一数学任务同时提供原生计算基线与 GitHub Pages WebGPU 实时演示 |
 
 ## 构建与运行
 

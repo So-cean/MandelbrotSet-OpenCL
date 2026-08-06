@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Native CUDA and OpenCL Mandelbrot benchmark on RTX 4060 Ti</title>
+  <desc id="desc">Two grouped bar charts compare median kernel latency and actual iteration throughput at 720p, 1080p, and 4K.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="cuda" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#47a447"/>
+      <stop offset="1" stop-color="#9bf00b"/>
+    </linearGradient>
+    <linearGradient id="opencl" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4f6bed"/>
+      <stop offset="1" stop-color="#69d5ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <text x="48" y="58" fill="#f2f6ff" font-family="Inter,Segoe UI,sans-serif" font-size="29" font-weight="700">Native Mandelbrot GPU Performance</text>
+  <text x="48" y="88" fill="#9fb0cf" font-family="Inter,Segoe UI,sans-serif" font-size="16">RTX 4060 Ti · FP32 · 256 max iterations · 100 measured frames · device-event timing</text>
+
+  <g font-family="Inter,Segoe UI,sans-serif" font-size="15">
+    <rect x="920" y="37" width="18" height="18" rx="4" fill="url(#cuda)"/>
+    <text x="946" y="52" fill="#dbe7ff">CUDA 13.0</text>
+    <rect x="920" y="68" width="18" height="18" rx="4" fill="url(#opencl)"/>
+    <text x="946" y="83" fill="#dbe7ff">OpenCL 3.0</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="38" y="116" width="548" height="442" rx="18" fill="#111a2d" stroke="#263653"/>
+    <rect x="614" y="116" width="548" height="442" rx="18" fill="#111a2d" stroke="#263653"/>
+  </g>
+
+  <!-- Latency panel -->
+  <text x="66" y="155" fill="#f2f6ff" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="650">Median kernel latency</text>
+  <text x="66" y="180" fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="14">Lower is better · milliseconds</text>
+  <g stroke="#263653" stroke-width="1">
+    <line x1="108" y1="488" x2="556" y2="488"/>
+    <line x1="108" y1="418" x2="556" y2="418"/>
+    <line x1="108" y1="348" x2="556" y2="348"/>
+    <line x1="108" y1="278" x2="556" y2="278"/>
+    <line x1="108" y1="208" x2="556" y2="208"/>
+  </g>
+  <g fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="end">
+    <text x="96" y="493">0.0</text><text x="96" y="423">0.1</text><text x="96" y="353">0.2</text><text x="96" y="283">0.3</text><text x="96" y="213">0.4</text>
+  </g>
+  <g>
+    <rect x="155" y="453" width="42" height="35" rx="5" fill="url(#cuda)"/>
+    <rect x="201" y="457.4" width="42" height="30.6" rx="5" fill="url(#opencl)"/>
+    <rect x="300" y="422.2" width="42" height="65.8" rx="5" fill="url(#cuda)"/>
+    <rect x="346" y="430.7" width="42" height="57.3" rx="5" fill="url(#opencl)"/>
+    <rect x="445" y="250.7" width="42" height="237.3" rx="5" fill="url(#cuda)"/>
+    <rect x="491" y="286.6" width="42" height="201.4" rx="5" fill="url(#opencl)"/>
+  </g>
+  <g fill="#dbe7ff" font-family="Inter,Segoe UI,sans-serif" font-size="12" text-anchor="middle">
+    <text x="176" y="446">0.050</text><text x="222" y="450">0.0437</text>
+    <text x="321" y="415">0.094</text><text x="367" y="424">0.0819</text>
+    <text x="466" y="244">0.339</text><text x="512" y="280">0.2877</text>
+  </g>
+  <g fill="#c3d0e9" font-family="Inter,Segoe UI,sans-serif" font-size="14" text-anchor="middle">
+    <text x="199" y="519">1280×720</text><text x="344" y="519">1920×1080</text><text x="489" y="519">3840×2160</text>
+  </g>
+
+  <!-- Throughput panel -->
+  <text x="642" y="155" fill="#f2f6ff" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="650">Iteration throughput</text>
+  <text x="642" y="180" fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="14">Higher is better · billion actual iterations / second</text>
+  <g stroke="#263653" stroke-width="1">
+    <line x1="684" y1="488" x2="1132" y2="488"/>
+    <line x1="684" y1="413.3" x2="1132" y2="413.3"/>
+    <line x1="684" y1="338.7" x2="1132" y2="338.7"/>
+    <line x1="684" y1="264" x2="1132" y2="264"/>
+    <line x1="684" y1="189.3" x2="1132" y2="189.3"/>
+  </g>
+  <g fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="end">
+    <text x="672" y="493">0</text><text x="672" y="418">200</text><text x="672" y="344">400</text><text x="672" y="269">600</text><text x="672" y="194">800</text>
+  </g>
+  <g>
+    <rect x="731" y="324.9" width="42" height="163.1" rx="5" fill="url(#cuda)"/>
+    <rect x="777" y="301.1" width="42" height="186.9" rx="5" fill="url(#opencl)"/>
+    <rect x="876" y="294.5" width="42" height="193.5" rx="5" fill="url(#cuda)"/>
+    <rect x="922" y="265.3" width="42" height="222.7" rx="5" fill="url(#opencl)"/>
+    <rect x="1021" y="274.6" width="42" height="213.4" rx="5" fill="url(#cuda)"/>
+    <rect x="1067" y="236.0" width="42" height="252.0" rx="5" fill="url(#opencl)"/>
+  </g>
+  <g fill="#dbe7ff" font-family="Inter,Segoe UI,sans-serif" font-size="12" text-anchor="middle">
+    <text x="752" y="318">436.7</text><text x="798" y="294">500.5</text>
+    <text x="897" y="288">518.4</text><text x="943" y="259">596.5</text>
+    <text x="1042" y="268">571.5</text><text x="1088" y="229">675.1</text>
+  </g>
+  <g fill="#c3d0e9" font-family="Inter,Segoe UI,sans-serif" font-size="14" text-anchor="middle">
+    <text x="775" y="519">1280×720</text><text x="920" y="519">1920×1080</text><text x="1065" y="519">3840×2160</text>
+  </g>
+
+  <text x="600" y="594" fill="#7f91b1" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="middle">Kernel-only benchmark; excludes compilation, allocation, final readback, color mapping, presentation, and browser scheduling.</text>
+</svg>
