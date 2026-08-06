@@ -1,4 +1,4 @@
-# Native GPU benchmark
+# Native CPU/GPU benchmark
 
 CUDA 与 OpenCL benchmark 使用相同的确定性 FP32 Mandelbrot workload：
 
@@ -84,3 +84,31 @@ CUDA 时间来自同一 stream 上、包围单次 kernel launch 的 CUDA Events�
 - `avg_iter` / `checksum`：用于确认 workload 与回归结果。
 
 不要直接比较 center、scale、iteration limit、precision、编译选项或同步规则不同的结果。
+
+## CPU thread scaling
+
+CPU benchmark 使用持久的 C++20 worker threads 和 4-row dynamic tiles。线程在整个 benchmark case 中复用，因此每帧计时不包含 thread creation：
+
+```powershell
+.\benchmarks\native\build_cpu.ps1
+.\benchmarks\native\cpu_scaling_benchmark.exe 30 5
+```
+
+参数依次是 measured frames 和 warm-up frames。程序测试不超过当前硬件逻辑线程数的 `1/2/4/8/16/20/28` workers，并输出 median/P95、FPS、相对单线程 speedup、parallel efficiency、Giter/s 和 checksum。
+
+## Nsight Compute
+
+安装 Nsight Compute：
+
+```powershell
+winget install --id Nvidia.Nsight.Compute -e
+```
+
+先构建 CUDA benchmark，然后从管理员 PowerShell 运行：
+
+```powershell
+.\benchmarks\native\build_cuda.ps1
+.\benchmarks\native\profile_cuda.ps1
+```
+
+脚本跳过前 22 个 720p/1080p launch，只 profile 第一个 4K kernel，并采集 SpeedOfLight、Occupancy、WarpStateStats、SourceCounters、ComputeWorkloadAnalysis、InstructionStats、SchedulerStats 和 MemoryWorkloadAnalysis。若出现 `ERR_NVGPUCTRPERM`，需要管理员运行，或按照 NVIDIA 文档显式开放 GPU performance counter 权限。

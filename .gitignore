@@ -102,6 +102,10 @@ dmypy.json
 
 # build
 build/
+*.obj
 benchmarks/native/*.exe
+benchmarks/native/*.obj
+benchmarks/native/results/*.ncu-rep
+benchmarks/native/results/nsight-console.txt
 Mandelbrot-set-GPU/
 frames/

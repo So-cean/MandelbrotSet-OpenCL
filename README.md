@@ -98,6 +98,24 @@ Web 端使用 WebGPU + WGSL，在浏览器选择的真实 GPU 上持续渲染。
 - zoom 由实际经过时间决定，不依赖某个 backend 的帧数；
 - `Resource budget` 通过工作/空闲占空比限制持续提交频率，它是 workload budget，不是操作系统 GPU 利用率保证值。
 
+## 原生 CPU 多线程 scaling
+
+CPU benchmark 使用持久线程池，不把线程创建计入每帧时间；每个 worker 从原子队列领取 4 行 tile，以平衡 Mandelbrot 不同区域逃逸次数不均造成的负载差异。测试运行在 Intel Core i7-14700（20 核、28 逻辑线程），使用 MSVC `/O2 /arch:AVX2 /fp:precise`，固定 4K、FP32、256 maximum iterations。
+
+![Intel Core i7-14700 native CPU thread scaling](assets/cpu-scaling.svg)
+
+| Threads | Median frame | P95 frame | FPS | Speedup | Efficiency |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 392.093 ms | 519.893 ms | 2.55 | 1.00× | 100.0% |
+| 2 | 224.990 ms | 266.060 ms | 4.45 | 1.74× | 87.1% |
+| 4 | 110.857 ms | 130.084 ms | 9.02 | 3.54× | 88.4% |
+| 8 | 65.349 ms | 68.744 ms | 15.30 | 6.00× | 75.0% |
+| 16 | 36.891 ms | 38.539 ms | 27.11 | 10.63× | 66.4% |
+| 20 | 30.404 ms | 32.702 ms | 32.89 | 12.90× | 64.5% |
+| 28 | 25.864 ms | 27.953 ms | 38.66 | 15.16× | 54.1% |
+
+1→28 threads 将吞吐从 2.55 FPS 提升到 38.66 FPS，获得 15.16× speedup。20→28 threads 仍有收益，但效率下降反映了混合 P/E 核、SMT、调度和有限并行效率。所有线程配置产生相同 checksum，说明动态 tile 组装是确定性的。原始输出见 [`cpu-scaling-i7-14700-2026-08-06.md`](benchmarks/native/results/cpu-scaling-i7-14700-2026-08-06.md)。
+
 ## 原生 GPU benchmark
 
 以下结果不是网页 FPS。它们来自独立 CUDA/OpenCL 程序，只统计 Mandelbrot kernel 的设备执行时间；初始化、kernel 编译、显存分配和最终校验回读均不计入。`Kernel FPS` 是 `1000 / median kernel ms` 得到的吞吐等价值，不受显示器刷新率约束，也不等同于端到端渲染 FPS。
@@ -137,13 +155,33 @@ CUDA/OpenCL 的总 iteration checksum 差异低于 0.006%。两者都使用 FP32
 
 完整计时口径、环境安装和复现命令见 [`benchmarks/native/README.md`](benchmarks/native/README.md)，本次原始输出保存在 [`benchmarks/native/results/rtx4060ti-2026-08-06.md`](benchmarks/native/results/rtx4060ti-2026-08-06.md)。
 
+### Nsight Compute 分析
+
+对 4K CUDA launch 使用 Nsight Compute 2025.4.1 采集硬件计数器：
+
+| Metric | Value | 结论 |
+|---|---:|---|
+| Compute (SM) throughput | 93.08% | kernel 活跃期间已充分使用 SM，属于 compute-bound |
+| DRAM throughput | 17.66% | 不是显存带宽瓶颈 |
+| Achieved occupancy | 83.10% | 理论值 100%；主要损失来自 warp/workload imbalance |
+| Branch efficiency | 98.75% | early-exit 分支不是当前 viewport 的主要瓶颈 |
+| Active threads / warp | 29.19 / 32 | 大部分 lane 在迭代期间保持活跃 |
+| Eligible warps / scheduler | 5.49 | 有足够 warps 隐藏执行延迟 |
+| Issued warps / scheduler | 0.94 | 接近每 scheduler cycle 发射一个 warp |
+| Registers / thread | 20 | register pressure 不高 |
+
+这个结果解释了为什么 Windows 任务管理器可能显示较低或波动的 GPU 百分比：被测 kernel 只有约 0.3–0.4 ms，系统图表会按时间窗口平均，而且可能默认显示 3D engine；在 kernel 真正执行的时间段内，Nsight 测得 SM throughput 为 93.08%。
+
+Nsight 同时发现 11.22M fused 与 43.42M non-fused FP32 instructions，并给出约 19.85% 的局部 FMA 优化机会。该数字是 profiler estimate，不是保证值；显式 FMA 会改变边界附近的 FP32 舍入，因此后续优化必须同时报告性能和像素/checksum 差异。完整分析见 [`nsight-analysis-rtx4060ti-2026-08-06.md`](benchmarks/native/results/nsight-analysis-rtx4060ti-2026-08-06.md)，原始 metrics 位于 [`nsight-details.csv`](benchmarks/native/results/nsight-details.csv)。
+
 ## 工程重点
 
 | 方向 | 项目中的实现 |
 |---|---|
 | Workload decomposition | 将二维像素域映射到 OpenMP iteration、Worker tile、OpenCL NDRange 和 CUDA grid/block |
 | Kernel design | 每像素独立递推、单次融合 dispatch、连续 row-major 输出，并分析边界区域的控制流发散 |
-| Performance measurement | 设备 event 计时、预热、median/P95、kernel/wall time 分离、Mpixel/s 与实际 Giter/s |
+| Performance measurement | 设备 event 计时、预热、median/P95、kernel/wall time 分离、CPU scaling、Mpixel/s 与实际 Giter/s |
+| GPU profiling | Nsight Compute 的 SM/DRAM throughput、occupancy、warp scheduler、branch efficiency 与 instruction 分析 |
 | Correctness | 确定性 workload、checksum、CPU/GPU 离屏逐像素比较、直接算法与 deep perturbation 交叉验证 |
 | Numerical precision | FP32 精度极限检测、任意精度 reference orbit、尾数/指数分离和 GPU perturbation |
 | Reproducibility | 固定 CUDA/driver/workload 元数据、Conda 工具链、自动构建脚本、原始 benchmark 记录和测试 |
@@ -172,6 +210,13 @@ npm run chrome:gpu
 python benchmarks/native/opencl_benchmark.py --frames 100
 ```
 
+### Native CPU scaling benchmark
+
+```powershell
+.\benchmarks\native\build_cpu.ps1
+.\benchmarks\native\cpu_scaling_benchmark.exe 30 5
+```
+
 ### Native CUDA benchmark
 
 Windows 需要 CUDA Toolkit/NVCC 和 Visual Studio C++ Build Tools。仓库提供自动定位 Conda CUDA 环境与 MSVC 的构建脚本：
@@ -180,6 +225,12 @@ Windows 需要 CUDA Toolkit/NVCC 和 Visual Studio C++ Build Tools。仓库提�
 conda create -y -n mandelbrot-cuda -c nvidia cuda-nvcc=13.0.88 cuda-cudart-dev=13.0.96
 .\benchmarks\native\build_cuda.ps1
 .\benchmarks\native\cuda_benchmark.exe 100
+```
+
+管理员 PowerShell 中可运行 Nsight Compute profile：
+
+```powershell
+.\benchmarks\native\profile_cuda.ps1
 ```
 
 ### 早期原生应用
@@ -200,9 +251,11 @@ MandelbrotSet-OpenCL/
 ├── dist/*.cu
 │   └── CUDA/OpenGL 实验实现
 ├── benchmarks/native/
+│   ├── cpu_scaling_benchmark.cpp
 │   ├── cuda_benchmark.cu
 │   ├── opencl_benchmark.py
-│   └── build_cuda.ps1
+│   ├── build_cpu.ps1 / build_cuda.ps1
+│   └── profile_cuda.ps1 / results/
 ├── docs/
 │   ├── js/ CPU/GPU backend 与 Worker 实现
 │   ├── js/precision 深度缩放实现
@@ -224,6 +277,8 @@ MandelbrotSet-OpenCL/
 
 - NVIDIA, [CUDA Programming Guide — Programming Model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)
 - NVIDIA, [CUDA C++ Best Practices Guide — Performance Metrics](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/contents.html)
+- NVIDIA, [Nsight Compute Kernel Profiling Guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/)
+- NVIDIA, [GPU Performance Counter Permissions](https://developer.nvidia.com/nvidia-development-tools-solutions-err-nvgpuctrperm-permission-issue-performance-counters)
 - Khronos Group, [OpenCL Specification](https://registry.khronos.org/OpenCL/specs/unified/html/OpenCL_API.html)
 - Khronos Group, [`clGetEventProfilingInfo`](https://registry.khronos.org/OpenCL/specs/unified/refpages/man/html/clGetEventProfilingInfo.html)
 - W3C GPU for the Web, [WebGPU](https://www.w3.org/TR/webgpu/) and [WGSL](https://www.w3.org/TR/WGSL/)

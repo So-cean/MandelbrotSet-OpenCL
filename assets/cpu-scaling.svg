@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Native CPU thread scaling on Intel Core i7-14700</title>
+  <desc id="desc">Two bar charts show 4K Mandelbrot frames per second and parallel efficiency from one to 28 persistent worker threads.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#111c33"/></linearGradient>
+    <linearGradient id="fps" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5b4bdb"/><stop offset="1" stop-color="#b58cff"/></linearGradient>
+    <linearGradient id="eff" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#087f8c"/><stop offset="1" stop-color="#51e1c1"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000" flood-opacity="0.3"/></filter>
+  </defs>
+  <rect width="1200" height="620" rx="24" fill="url(#bg)"/>
+  <text x="48" y="58" fill="#f2f6ff" font-family="Inter,Segoe UI,sans-serif" font-size="29" font-weight="700">Native CPU Parallel Scaling</text>
+  <text x="48" y="88" fill="#9fb0cf" font-family="Inter,Segoe UI,sans-serif" font-size="16">Intel Core i7-14700 · 20 cores / 28 logical threads · 4K · FP32 · persistent workers · 30 frames</text>
+  <g filter="url(#shadow)"><rect x="38" y="116" width="548" height="442" rx="18" fill="#111a2d" stroke="#263653"/><rect x="614" y="116" width="548" height="442" rx="18" fill="#111a2d" stroke="#263653"/></g>
+
+  <text x="66" y="155" fill="#f2f6ff" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="650">Completed frame throughput</text>
+  <text x="66" y="180" fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="14">Higher is better · frames / second</text>
+  <g stroke="#263653"><line x1="108" y1="488" x2="556" y2="488"/><line x1="108" y1="418" x2="556" y2="418"/><line x1="108" y1="348" x2="556" y2="348"/><line x1="108" y1="278" x2="556" y2="278"/><line x1="108" y1="208" x2="556" y2="208"/></g>
+  <g fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="end"><text x="96" y="493">0</text><text x="96" y="423">10</text><text x="96" y="353">20</text><text x="96" y="283">30</text><text x="96" y="213">40</text></g>
+  <g fill="url(#fps)"><rect x="130" y="470.2" width="42" height="17.8" rx="5"/><rect x="192" y="456.9" width="42" height="31.1" rx="5"/><rect x="254" y="424.9" width="42" height="63.1" rx="5"/><rect x="316" y="380.9" width="42" height="107.1" rx="5"/><rect x="378" y="298.3" width="42" height="189.7" rx="5"/><rect x="440" y="257.8" width="42" height="230.2" rx="5"/><rect x="502" y="217.4" width="42" height="270.6" rx="5"/></g>
+  <g fill="#dbe7ff" font-family="Inter,Segoe UI,sans-serif" font-size="11" text-anchor="middle"><text x="151" y="464">2.55</text><text x="213" y="451">4.45</text><text x="275" y="419">9.02</text><text x="337" y="375">15.3</text><text x="399" y="292">27.1</text><text x="461" y="252">32.9</text><text x="523" y="211">38.7</text></g>
+  <g fill="#c3d0e9" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="middle"><text x="151" y="519">1</text><text x="213" y="519">2</text><text x="275" y="519">4</text><text x="337" y="519">8</text><text x="399" y="519">16</text><text x="461" y="519">20</text><text x="523" y="519">28</text><text x="332" y="543" fill="#8fa2c5">worker threads</text></g>
+
+  <text x="642" y="155" fill="#f2f6ff" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="650">Parallel efficiency</text>
+  <text x="642" y="180" fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="14">Speedup / thread count · percent</text>
+  <g stroke="#263653"><line x1="684" y1="488" x2="1132" y2="488"/><line x1="684" y1="418" x2="1132" y2="418"/><line x1="684" y1="348" x2="1132" y2="348"/><line x1="684" y1="278" x2="1132" y2="278"/><line x1="684" y1="208" x2="1132" y2="208"/></g>
+  <g fill="#8fa2c5" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="end"><text x="672" y="493">0</text><text x="672" y="423">25</text><text x="672" y="353">50</text><text x="672" y="283">75</text><text x="672" y="213">100</text></g>
+  <g fill="url(#eff)"><rect x="706" y="208" width="42" height="280" rx="5"/><rect x="768" y="244.0" width="42" height="244.0" rx="5"/><rect x="830" y="240.4" width="42" height="247.6" rx="5"/><rect x="892" y="278" width="42" height="210" rx="5"/><rect x="954" y="302.0" width="42" height="186.0" rx="5"/><rect x="1016" y="307.5" width="42" height="180.5" rx="5"/><rect x="1078" y="336.4" width="42" height="151.6" rx="5"/></g>
+  <g fill="#dbe7ff" font-family="Inter,Segoe UI,sans-serif" font-size="11" text-anchor="middle"><text x="727" y="202">100%</text><text x="789" y="238">87.1%</text><text x="851" y="234">88.4%</text><text x="913" y="272">75.0%</text><text x="975" y="296">66.4%</text><text x="1037" y="301">64.5%</text><text x="1099" y="330">54.1%</text></g>
+  <g fill="#c3d0e9" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="middle"><text x="727" y="519">1</text><text x="789" y="519">2</text><text x="851" y="519">4</text><text x="913" y="519">8</text><text x="975" y="519">16</text><text x="1037" y="519">20</text><text x="1099" y="519">28</text><text x="908" y="543" fill="#8fa2c5">worker threads</text></g>
+  <text x="600" y="594" fill="#7f91b1" font-family="Inter,Segoe UI,sans-serif" font-size="13" text-anchor="middle">4-row dynamic tiles balance escape-time variance; worker creation is excluded by reusing a persistent pool.</text>
+</svg>
